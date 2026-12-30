@@ -1,0 +1,53 @@
+name: Build
+
+# Started by hand only (Actions > Build > Run workflow, or `gh workflow run build.yml`).
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: installer
+      - name: Build
+        shell: bash
+        run: RRT2_GIT_COMMIT=${GITHUB_SHA::9} cargo build --release --locked -p rt2-game
+      - name: Installer
+        shell: bash
+        run: scripts/make-installer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/*.exe
+          if-no-files-found: error
+      # The bare program, to look at a build without installing it.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program
+          path: target/release/rrt2.exe
+          if-no-files-found: error
+
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: test
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      # The tests that read the original game skip themselves here: it is never uploaded.
+      - run: cargo nextest run --no-tests=warn --no-fail-fast --workspace --exclude rt2-oracle
+      - run: cargo fmt --all --check
+        if: always()

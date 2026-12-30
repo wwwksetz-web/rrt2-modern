@@ -1,0 +1,15 @@
+/target
+/assets-extracted
+/re/snapshots
+*.log
+/re/bin
+__pycache__/
+/re/db
+/re/pending
+/dist
+/.flatpak-builder
+/flatpak_app
+/conversation-*
+
+# Local generated art work directory
+.art-work/

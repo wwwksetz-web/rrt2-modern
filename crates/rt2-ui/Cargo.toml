@@ -1,0 +1,18 @@
+[package]
+name = "rt2-ui"
+description = "Small retained, scalable UI layer on wgpu with native text (glyphon) for the Railroad Tycoon II clone"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu = "30"
+glyphon = "0.12"
+bytemuck = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+pollster = "1"
+
+[lints]
+workspace = true
